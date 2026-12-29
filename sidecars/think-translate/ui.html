@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>思译 · ThinkTranslate</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f7;
+      --surface-hover: #e9ecf4;
+      --border: #dfe3ee;
+      --border-strong: #c9d0e0;
+      --text: #181c26;
+      --text-secondary: #535c70;
+      --text-muted: #7b8499;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #eef0f6;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --surface: #181b22;
+        --surface-muted: #20242e;
+        --surface-hover: #272c38;
+        --border: #2a2f3d;
+        --border-strong: #394052;
+        --text: #e6e9f2;
+        --text-secondary: #a8b0c4;
+        --text-muted: #78829a;
+        --accent: #818cf8;
+        --accent-hover: #99a3fb;
+        --accent-soft: rgba(129, 140, 248, 0.16);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --code-bg: #13161d;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 4px sleek scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: transparent;
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: transparent;
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .badge.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 6px 14px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px 8px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Panel */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .btn-icon {
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+
+    .btn-sm {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar select.conv-select {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-inline input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      flex-wrap: wrap;
+    }
+
+    .card-header-left, .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 11px 12px;
+    }
+
+    .thought-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .thought-text.original-muted {
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 8px 10px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--border-strong);
+      margin-bottom: 9px;
+    }
+
+    .thought-label {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 3px;
+    }
+
+    .thought-text pre.code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin: 6px 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    .thought-text code.inline-code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .empty-state h4 {
+      margin: 0 0 5px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Settings Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .color-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .color-chip.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    .color-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+      flex-shrink: 0;
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11.5px;
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 22px;
+      height: 22px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .color-preview-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .color-preview-box.dark-sample {
+      background: #1e1e1c;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .color-preview-box.light-sample {
+      background: #f5f5f2;
+      color: rgba(0, 0, 0, 0.72);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch-meta {
+      min-width: 0;
+    }
+
+    .switch-meta .title {
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .switch-meta .desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: var(--border-strong);
+      border-radius: 999px;
+      transition: background 0.18s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.18s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(15px);
+    }
+
+    .fallback-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .fallback-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12px;
+    }
+
+    .fallback-chip button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 11px;
+    }
+
+    .fallback-chip button:hover {
+      color: var(--text);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .marker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .marker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-all;
+    }
+
+    .steps-ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .steps-ol li {
+      margin-bottom: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e2433;
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 9999;
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    .toast.ok {
+      background: #047857;
+    }
+
+    .test-result {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .test-result.ok {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .test-result.err {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="hdrGrad" x1="16" y1="14" x2="112" y2="104" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5"/>
+              <stop offset="100%" stop-color="#0EA5E9"/>
+            </linearGradient>
+          </defs>
+          <path d="M36 16 H92 C104.15 16 114 25.85 114 38 V68 C114 80.15 104.15 90 92 90 H52 L34 102 C31.6 103.6 28.5 101.9 28.5 99 V89.5 C20.1 87.3 14 79.6 14 70.5 V38 C14 25.85 23.85 16 36 16 Z" fill="url(#hdrGrad)"/>
+          <circle cx="24" cy="109" r="5.5" fill="#4F46E5"/>
+          <text x="62" y="71" text-anchor="middle" font-family="'Microsoft YaHei UI','PingFang SC',sans-serif" font-size="48" font-weight="700" fill="#FFFFFF">译</text>
+        </svg>
+        <span class="brand-title">思译 · ThinkTranslate</span>
+      </div>
+      <div class="topbar-right">
+        <span id="hdrEngineBadge" class="badge accent">Bing</span>
+        <span id="hdrStatusBadge" class="badge">连接中</span>
+        <button id="hdrRefreshBtn" class="btn btn-icon" title="刷新全部状态">↻</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="live" role="tab" aria-selected="true">实时思考译文</button>
+      <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">翻译设置</button>
+      <button class="tab-btn" data-tab="system" role="tab" aria-selected="false">缓存与补丁</button>
+    </nav>
+
+    <main class="main">
+      <!-- TAB 1: LIVE THINKING -->
+      <section id="tab-live" class="tab-panel active">
+        <div class="toolbar">
+          <select id="convSelect" class="conv-select" title="选择会话">
+            <option value="">正在读取会话列表...</option>
+          </select>
+          <div class="segmented" id="liveViewMode" role="group" aria-label="显示模式">
+            <button type="button" data-mode="translated" class="active">译文</button>
+            <button type="button" data-mode="original">原文</button>
+            <button type="button" data-mode="bilingual">双语</button>
+          </div>
+          <label class="toggle-inline" title="自动轮询最新思考内容">
+            <input type="checkbox" id="autoPollToggle" checked />
+            自动刷新
+          </label>
+          <button id="retranslateAllBtn" class="btn btn-sm" title="强制重新翻译当前会话所有思考块">一键重译</button>
+        </div>
+
+        <div class="status-strip">
+          <span id="liveSummaryText">等待加载思考步骤…</span>
+          <span id="livePollStatus" class="mono"></span>
+        </div>
+
+        <div id="thinkingList"></div>
+
+        <!-- Inline scratchpad (always available, especially useful when running standalone) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="card-title">快速试译（免 LS 环境可用）</span>
+            </div>
+            <div class="card-header-right">
+              <button id="scratchTranslateBtn" class="btn btn-primary btn-sm">翻译文本</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <textarea id="scratchInput" placeholder="输入英文思考文本，例如：Let me check `server.cjs` at C:\app\src before running tests."></textarea>
+            <div id="scratchOutput" class="test-result" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SETTINGS -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">核心开关</span>
+          </div>
+          <div class="card-body">
+            <div class="switch-row">
+              <div class="switch-meta">
+                <div class="title">启用思考翻译</div>
+                <div class="desc">关闭后保留所有思考原文，不发起翻译请求</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgEnabled" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="switch-row">
+              <div class="switch-meta">
+                <div class="title">自动翻译</div>
+                <div class="desc">展开思考块或流式段落完成时自动异步翻译</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgAutoTranslate" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="switch-row">
+              <div class="switch-meta">
+                <div class="title">代码与路径占位保护</div>
+                <div class="desc">保护代码块、行内代码、URL 以及 Windows/POSIX 文件路径</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgProtectCode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="switch-row">
+              <div class="switch-meta">
+                <div class="title">CLI 参数与环境变量保护</div>
+                <div class="desc">保护 --flag、$ENV、%USERPROFILE% 等命令行片段</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgProtectCli" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">语言、模式与引擎</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="cfgDefaultViewMode">默认显示模式</label>
+                <select id="cfgDefaultViewMode">
+                  <option value="translated">译文</option>
+                  <option value="original">原文</option>
+                  <option value="bilingual">双语</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgTargetLang">目标语言</label>
+                <select id="cfgTargetLang">
+                  <option value="zh-CN">简体中文 (zh-CN)</option>
+                  <option value="zh-TW">繁體中文 (zh-TW)</option>
+                  <option value="ja">日本語 (ja)</option>
+                  <option value="ko">한국어 (ko)</option>
+                  <option value="en">English (en)</option>
+                  <option value="fr">Français (fr)</option>
+                  <option value="de">Deutsch (de)</option>
+                  <option value="es">Español (es)</option>
+                  <option value="ru">Русский (ru)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgSourceLang">源语言</label>
+                <select id="cfgSourceLang">
+                  <option value="auto">自动检测 (auto)</option>
+                  <option value="en">English (en)</option>
+                  <option value="zh-CN">简体中文 (zh-CN)</option>
+                  <option value="zh-TW">繁體中文 (zh-TW)</option>
+                  <option value="ja">日本語 (ja)</option>
+                  <option value="ko">한국어 (ko)</option>
+                  <option value="fr">Français (fr)</option>
+                  <option value="de">Deutsch (de)</option>
+                  <option value="es">Español (es)</option>
+                  <option value="ru">Русский (ru)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgProvider">默认引擎</label>
+                <select id="cfgProvider">
+                  <option value="bing">Bing 微软翻译（免 Key 默认）</option>
+                  <option value="google">Google 翻译（免 Key）</option>
+                  <option value="llm">自定义 LLM（OpenAI 兼容）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgTimeoutMs">请求超时 (ms)</label>
+                <input type="number" id="cfgTimeoutMs" min="1000" max="120000" step="500" />
+              </div>
+              <div class="field">
+                <label for="cfgMaxTextChars">单块最大字符数</label>
+                <input type="number" id="cfgMaxTextChars" min="200" max="10000" step="100" />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 10px;">
+              <label>降级顺序（主引擎失败时按顺序回退）</label>
+              <div id="fallbackChips" class="fallback-list"></div>
+            </div>
+
+            <div class="field" style="margin-top: 12px;">
+              <label>思考译文文字颜色</label>
+              <div id="textColorPresets" class="color-row">
+                <button type="button" class="color-chip" data-color="auto"><span class="color-dot" style="background:linear-gradient(135deg,#1e1e1c 50%,#f5f5f2 50%)"></span>自动适配</button>
+                <button type="button" class="color-chip" data-color="#d4d4d0"><span class="color-dot" style="background:#d4d4d0"></span>柔和白</button>
+                <button type="button" class="color-chip" data-color="#f3f4f6"><span class="color-dot" style="background:#f3f4f6"></span>亮白</button>
+                <button type="button" class="color-chip" data-color="#b8bcc4"><span class="color-dot" style="background:#b8bcc4"></span>浅灰</button>
+                <button type="button" class="color-chip" data-color="#e6d8be"><span class="color-dot" style="background:#e6d8be"></span>暖米</button>
+                <button type="button" class="color-chip" data-color="#a8c7fa"><span class="color-dot" style="background:#a8c7fa"></span>浅蓝</button>
+                <button type="button" class="color-chip" data-color="#a7d7b8"><span class="color-dot" style="background:#a7d7b8"></span>浅绿</button>
+                <button type="button" class="color-chip" data-color="#cbb6f8"><span class="color-dot" style="background:#cbb6f8"></span>浅紫</button>
+                <button type="button" class="color-chip" data-color="#3f3f46"><span class="color-dot" style="background:#3f3f46"></span>深灰</button>
+                <span class="color-picker-wrap">
+                  <input type="color" id="cfgTextColorPicker" value="#d4d4d0" title="自定义颜色" />
+                  <span id="cfgTextColorLabel">自动</span>
+                </span>
+              </div>
+              <div id="textColorPreview" class="color-preview-box dark-sample">
+                <div style="font-size:11px;opacity:0.72;margin-bottom:2px;">查看原文</div>
+                <div>预览：目标帧数与音频时长完全符合参考规格，正在生成质量保证图。</div>
+              </div>
+              <div class="hint">自动适配会检测对话区真实背景亮度（不再误用系统浅色模式）；点击「保存设置」后主窗口约 4 秒内生效。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">自定义 OpenAI 兼容 LLM</span>
+            <span id="llmKeyBadge" class="badge">未配置 Key</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label for="cfgLlmBaseUrl">Base URL / Endpoint</label>
+                <input type="text" id="cfgLlmBaseUrl" placeholder="https://api.deepseek.com/chat/completions" />
+              </div>
+              <div class="field">
+                <label for="cfgLlmModel">Model</label>
+                <input type="text" id="cfgLlmModel" placeholder="deepseek-chat" />
+              </div>
+              <div class="field">
+                <label for="cfgLlmTemperature">Temperature (0~2)</label>
+                <input type="number" id="cfgLlmTemperature" min="0" max="2" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="cfgLlmApiKey">API Key（留空保留原值）</label>
+                <input type="password" id="cfgLlmApiKey" autocomplete="off" placeholder="留空则保持已保存密钥" />
+                <span class="hint">控制台仅保存至本地 config.json，接口永不回传明文 Key。</span>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button id="clearApiKeyBtn" class="btn btn-sm btn-danger">清除已存 Key</button>
+              <button id="testProviderBtn" class="btn btn-sm">测试当前引擎连接</button>
+              <button id="saveConfigBtn" class="btn btn-primary">保存设置</button>
+            </div>
+            <div id="providerTestResult" class="test-result" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CACHE & PATCH -->
+      <section id="tab-system" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">翻译缓存统计</span>
+            <div class="card-header-right">
+              <button id="refreshCacheBtn" class="btn btn-sm">刷新</button>
+              <button id="clearCacheBtn" class="btn btn-sm btn-danger">清空缓存</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label">缓存条目</div>
+                <div class="stat-value" id="statEntries">-</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">命中率</div>
+                <div class="stat-value" id="statHitRate">-</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">命中次数</div>
+                <div class="stat-value" id="statHits">-</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">未命中</div>
+                <div class="stat-value" id="statMisses">-</div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cfgCacheMaxEntries">缓存容量上限</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="cfgCacheMaxEntries" min="50" max="50000" step="100" style="width:140px;" />
+                <button id="saveCacheCapBtn" class="btn btn-sm">更新上限</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">主窗口 app.asar 补丁状态（只读检测）</span>
+            <button id="refreshPatchBtn" class="btn btn-sm">重新检测</button>
+          </div>
+          <div class="card-body">
+            <div class="marker-list" id="patchMarkerList">
+              <div class="marker-row"><span>正在检测 app.asar…</span></div>
+            </div>
+            <div style="margin-top: 10px; font-size: 11.5px;" class="muted">
+              检测路径：<span id="patchAsarPath" class="mono">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">安装与卸载说明（无损共存）</span>
+          </div>
+          <div class="card-body">
+            <p style="margin:0 0 6px; font-size:12px;">
+              <strong>免补丁模式</strong>：当前「实时思考译文」标签页已可直接使用，无需修改任何客户端文件。
+            </p>
+            <p style="margin:0 0 4px; font-size:12px;"><strong>主窗口内联补丁安装</strong>：</p>
+            <ol class="steps-ol">
+              <li>先完全关闭正在运行的 Antigravity 客户端。</li>
+              <li>进入插件目录 <span class="mono">patch\</span>，双击运行 <span class="mono">双击安装翻译补丁.bat</span>。</li>
+              <li>脚本会自动检测并保留现有汉化与猫娘挂件区块，仅追加 <span class="mono">THINK_TRANSLATE_*</span> 区块。</li>
+              <li>重新启动 Antigravity 即可在聊天流的思考折叠块中直接查看译文与切换条。</li>
+            </ol>
+            <p style="margin:8px 0 0; font-size:12px;">
+              <strong>卸载说明</strong>：关闭 Antigravity 后双击 <span class="mono">patch\卸载还原.bat</span>，只会精准剥离思译区块，不会覆盖你后来安装的汉化或猫娘挂件补丁。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PROVIDER_LABELS = { bing: 'Bing', google: 'Google', llm: 'LLM' };
+      const params = new URLSearchParams(window.location.search);
+      const initialConvId = params.get('conversationId') || '';
+
+      const state = {
+        config: null,
+        fallbackOrder: ['bing', 'google'],
+        textColor: 'auto',
+        viewMode: 'translated',
+        cascadeId: initialConvId,
+        trajectories: [],
+        items: [],
+        translations: new Map(), // key: `${cascadeId}|${stepIndex}|${targetLang}|${provider}` -> { text, provider, cached, skipped, error, loading, sourceText }
+        pollTimer: null,
+        pollBusy: false,
+        lsConfigured: null,
+        toastTimer: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      // Theme sync from Antigravity sidecar parent frame
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'theme-change') {
+          const vars = (event.data.payload && event.data.payload.cssVariables) || {};
+          for (const [k, v] of Object.entries(vars)) {
+            document.documentElement.style.setProperty(k, v);
+          }
+        }
+      });
+
+      function toast(msg, kind) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (kind ? ' ' + kind : '');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          el.className = 'toast';
+        }, 2600);
+      }
+
+      async function api(url, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {}),
+          },
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Safe lightweight formatter for fenced code blocks and inline code
+      function renderFormattedText(raw) {
+        const text = String(raw || '');
+        const parts = text.split(/(```[\s\S]*?```)/g);
+        return parts
+          .map((part) => {
+            if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
+              const inner = part.slice(3, -3).replace(/^[a-zA-Z0-9_+-]*\r?\n/, '');
+              return `<pre class="code-block">${escapeHtml(inner)}</pre>`;
+            }
+            const inlineParts = part.split(/(`[^`\r\n]+`)/g);
+            return inlineParts
+              .map((seg) => {
+                if (seg.startsWith('`') && seg.endsWith('`') && seg.length >= 2) {
+                  return `<code class="inline-code">${escapeHtml(seg.slice(1, -1))}</code>`;
+                }
+                return escapeHtml(seg);
+              })
+              .join('');
+          })
+          .join('');
+      }
+
+      function formatDuration(dur) {
+        if (!dur) return '';
+        const s = String(dur).trim();
+        const m = s.match(/^([0-9]+(?:\.[0-9]+)?)s$/i);
+        if (m) {
+          const sec = Number(m[1]);
+          if (sec >= 60) {
+            return `${Math.floor(sec / 60)}m${Math.round(sec % 60)}s`;
+          }
+          return `${sec.toFixed(sec < 10 ? 1 : 0)}s`;
+        }
+        return s;
+      }
+
+      function formatTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function formatConvOption(t) {
+        const prefix = t.isSubagent ? '↳ ' : '';
+        const ws = t.workspaceName || '未命名工作区';
+        const shortId = (t.cascadeId || '').slice(0, 8);
+        const flag = t.notFullyIdle || t.hasActivity ? ' · 活跃' : '';
+        const steps = t.stepCount ? ` · ${t.stepCount}步` : '';
+        return `${prefix}${ws} (${shortId})${steps}${flag}`;
+      }
+
+      function translationKey(cascadeId, item) {
+        const target = state.config ? state.config.targetLang : 'zh-CN';
+        const provider = state.config ? state.config.provider : 'bing';
+        return `${cascadeId}|${item.stepIndex}|${target}|${provider}`;
+      }
+
+      function updateHeaderBadges() {
+        const cfg = state.config;
+        if (cfg) {
+          $('hdrEngineBadge').textContent = `${PROVIDER_LABELS[cfg.provider] || cfg.provider} · ${cfg.targetLang}`;
+          $('hdrEngineBadge').className = cfg.enabled ? 'badge accent' : 'badge';
+        }
+        const st = $('hdrStatusBadge');
+        if (state.lsConfigured === true) {
+          st.textContent = 'LS 已连接';
+          st.className = 'badge ok';
+        } else if (state.lsConfigured === false) {
+          st.textContent = '独立模式';
+          st.className = 'badge warn';
+        } else {
+          st.textContent = '就绪';
+          st.className = 'badge';
+        }
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => {
+            p.classList.toggle('active', p.id === `tab-${tab}`);
+          });
+          if (tab === 'system') {
+            loadCacheStats();
+            loadPatchStatus();
+          }
+        });
+      });
+
+      // Live view mode switch
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.querySelectorAll('#liveViewMode button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === mode);
+        });
+        renderThinkingItems();
+      }
+
+      document.querySelectorAll('#liveViewMode button').forEach((btn) => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.mode));
+      });
+
+      // Render fallback order chips
+      function renderFallbackChips() {
+        const container = $('fallbackChips');
+        const all = ['bing', 'google', 'llm'];
+        const active = Array.isArray(state.fallbackOrder) ? state.fallbackOrder : ['bing', 'google'];
+        const ordered = [...active, ...all.filter((p) => !active.includes(p))];
+
+        container.innerHTML = '';
+        ordered.forEach((p) => {
+          const isActive = active.includes(p);
+          const idx = active.indexOf(p);
+          const chip = document.createElement('div');
+          chip.className = 'fallback-chip';
+          chip.style.opacity = isActive ? '1' : '0.5';
+
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = isActive;
+          chk.style.accentColor = 'var(--accent)';
+          chk.addEventListener('change', () => {
+            if (chk.checked) {
+              if (!state.fallbackOrder.includes(p)) state.fallbackOrder.push(p);
+            } else if (state.fallbackOrder.length > 1) {
+              state.fallbackOrder = state.fallbackOrder.filter((x) => x !== p);
+            } else {
+              chk.checked = true;
+              toast('至少保留一个降级引擎', 'error');
+              return;
+            }
+            renderFallbackChips();
+          });
+
+          const label = document.createElement('span');
+          label.textContent = PROVIDER_LABELS[p] || p;
+
+          chip.appendChild(chk);
+          chip.appendChild(label);
+
+          if (isActive && active.length > 1) {
+            if (idx > 0) {
+              const up = document.createElement('button');
+              up.type = 'button';
+              up.textContent = '←';
+              up.title = '前移';
+              up.addEventListener('click', () => {
+                const copy = [...state.fallbackOrder];
+                [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                state.fallbackOrder = copy;
+                renderFallbackChips();
+              });
+              chip.appendChild(up);
+            }
+            if (idx < active.length - 1) {
+              const down = document.createElement('button');
+              down.type = 'button';
+              down.textContent = '→';
+              down.title = '后移';
+              down.addEventListener('click', () => {
+                const copy = [...state.fallbackOrder];
+                [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                state.fallbackOrder = copy;
+                renderFallbackChips();
+              });
+              chip.appendChild(down);
+            }
+          }
+
+          container.appendChild(chip);
+        });
+      }
+
+      function applyTextColorUI(colorVal) {
+        const norm = (typeof colorVal === 'string' && colorVal.trim()) ? colorVal.trim().toLowerCase() : 'auto';
+        state.textColor = norm;
+        document.querySelectorAll('#textColorPresets .color-chip').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.color === norm);
+        });
+        const label = $('cfgTextColorLabel');
+        const picker = $('cfgTextColorPicker');
+        const preview = $('textColorPreview');
+        if (norm === 'auto') {
+          if (label) label.textContent = '自动';
+          if (preview) {
+            preview.className = 'color-preview-box dark-sample';
+            preview.style.color = '';
+          }
+          document.documentElement.style.removeProperty('--tt-custom-thought-color');
+        } else {
+          if (label) label.textContent = norm;
+          if (picker && /^#[0-9a-f]{6}$/i.test(norm)) picker.value = norm;
+          if (preview) {
+            const hex = norm.slice(1);
+            const r = parseInt(hex.slice(0, 2), 16) || 0;
+            const g = parseInt(hex.slice(2, 4), 16) || 0;
+            const b = parseInt(hex.slice(4, 6), 16) || 0;
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            preview.className = 'color-preview-box ' + (lum < 128 ? 'light-sample' : 'dark-sample');
+            preview.style.color = norm;
+          }
+          document.documentElement.style.setProperty('--tt-custom-thought-color', norm);
+        }
+      }
+
+      document.querySelectorAll('#textColorPresets .color-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTextColorUI(btn.dataset.color || 'auto');
+        });
+      });
+
+      $('cfgTextColorPicker').addEventListener('input', (e) => {
+        applyTextColorUI(e.target.value || 'auto');
+      });
+
+      // Config load/apply
+      function applyConfigToForm(cfg) {
+        state.config = cfg;
+        state.fallbackOrder = Array.isArray(cfg.fallbackOrder) ? [...cfg.fallbackOrder] : ['bing', 'google'];
+
+        $('cfgEnabled').checked = Boolean(cfg.enabled);
+        $('cfgAutoTranslate').checked = Boolean(cfg.autoTranslate);
+        $('cfgProtectCode').checked = Boolean(cfg.protectCode);
+        $('cfgProtectCli').checked = Boolean(cfg.protectCli);
+        $('cfgDefaultViewMode').value = cfg.defaultViewMode || 'translated';
+        $('cfgTargetLang').value = cfg.targetLang || 'zh-CN';
+        $('cfgSourceLang').value = cfg.sourceLang || 'auto';
+        $('cfgProvider').value = cfg.provider || 'bing';
+        $('cfgTimeoutMs').value = cfg.timeoutMs || 12000;
+        $('cfgMaxTextChars').value = cfg.maxTextChars || 3500;
+        $('cfgCacheMaxEntries').value = cfg.cacheMaxEntries || 2000;
+        applyTextColorUI(cfg.textColor || 'auto');
+
+        const llm = cfg.llm || {};
+        $('cfgLlmBaseUrl').value = llm.baseUrl || '';
+        $('cfgLlmModel').value = llm.model || '';
+        $('cfgLlmTemperature').value = llm.temperature !== undefined ? llm.temperature : 0.1;
+        $('cfgLlmApiKey').value = '';
+
+        const keyBadge = $('llmKeyBadge');
+        if (llm.hasApiKey) {
+          keyBadge.textContent = `已配置 ${llm.apiKeyMasked || ''}`.trim();
+          keyBadge.className = 'badge ok';
+          $('cfgLlmApiKey').placeholder = `已保存 (${llm.apiKeyMasked || '••••'})，留空保留原值`;
+        } else {
+          keyBadge.textContent = '未配置 Key';
+          keyBadge.className = 'badge';
+          $('cfgLlmApiKey').placeholder = '留空则保持已保存密钥';
+        }
+
+        renderFallbackChips();
+        updateHeaderBadges();
+      }
+
+      async function loadConfig(syncViewMode = false) {
+        try {
+          const data = await api('/api/config');
+          applyConfigToForm(data.config);
+          if (syncViewMode && data.config.defaultViewMode) {
+            setViewMode(data.config.defaultViewMode);
+          }
+        } catch (err) {
+          toast(`读取配置失败: ${err.message}`, 'error');
+        }
+      }
+
+      async function saveConfig() {
+        const rawKey = $('cfgLlmApiKey').value.trim();
+        const llmPatch = {
+          baseUrl: $('cfgLlmBaseUrl').value.trim(),
+          model: $('cfgLlmModel').value.trim(),
+          temperature: Number($('cfgLlmTemperature').value),
+        };
+        if (rawKey) {
+          llmPatch.apiKey = rawKey;
+        }
+        const payload = {
+          enabled: $('cfgEnabled').checked,
+          autoTranslate: $('cfgAutoTranslate').checked,
+          protectCode: $('cfgProtectCode').checked,
+          protectCli: $('cfgProtectCli').checked,
+          defaultViewMode: $('cfgDefaultViewMode').value,
+          textColor: state.textColor || 'auto',
+          targetLang: $('cfgTargetLang').value,
+          sourceLang: $('cfgSourceLang').value,
+          provider: $('cfgProvider').value,
+          fallbackOrder: state.fallbackOrder,
+          timeoutMs: Number($('cfgTimeoutMs').value),
+          maxTextChars: Number($('cfgMaxTextChars').value),
+          cacheMaxEntries: Number($('cfgCacheMaxEntries').value),
+          llm: llmPatch,
+        };
+        try {
+          const data = await api('/api/config', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          applyConfigToForm(data.config);
+          toast('设置已保存', 'ok');
+          if (state.items.length > 0 && state.config.enabled) {
+            translatePendingItems(false);
+          }
+        } catch (err) {
+          toast(`保存失败: ${err.message}`, 'error');
+        }
+      }
+
+      $('saveConfigBtn').addEventListener('click', saveConfig);
+
+      $('saveCacheCapBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/config', {
+            method: 'POST',
+            body: JSON.stringify({ cacheMaxEntries: Number($('cfgCacheMaxEntries').value) }),
+          });
+          applyConfigToForm(data.config);
+          toast('缓存上限已更新', 'ok');
+          loadCacheStats();
+        } catch (err) {
+          toast(`更新失败: ${err.message}`, 'error');
+        }
+      });
+
+      $('clearApiKeyBtn').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/config', {
+            method: 'POST',
+            body: JSON.stringify({ llm: { clearApiKey: true } }),
+          });
+          applyConfigToForm(data.config);
+          toast('已清除本地 API Key', 'ok');
+        } catch (err) {
+          toast(`清除失败: ${err.message}`, 'error');
+        }
+      });
+
+      $('testProviderBtn').addEventListener('click', async () => {
+        const btn = $('testProviderBtn');
+        const out = $('providerTestResult');
+        btn.disabled = true;
+        btn.textContent = '测试中…';
+        out.style.display = 'block';
+        out.className = 'test-result';
+        out.textContent = '正在发起连接测试…';
+
+        try {
+          const payload = {
+            provider: $('cfgProvider').value,
+            targetLang: $('cfgTargetLang').value,
+            sourceLang: $('cfgSourceLang').value,
+            timeoutMs: Number($('cfgTimeoutMs').value) || 12000,
+            llm: {
+              baseUrl: $('cfgLlmBaseUrl').value.trim(),
+              model: $('cfgLlmModel').value.trim(),
+              temperature: Number($('cfgLlmTemperature').value),
+              apiKey: $('cfgLlmApiKey').value.trim(),
+            },
+          };
+          const res = await api('/api/providers/test', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            out.className = 'test-result ok';
+            out.textContent =
+              `✓ 连接成功 · 引擎: ${PROVIDER_LABELS[res.provider] || res.provider} · 耗时: ${res.elapsedMs}ms · 保护片段: ${res.protectedCount ?? 0}\n` +
+              `原文: ${res.sampleText}\n` +
+              `译文: ${res.translatedText}`;
+          } else {
+            out.className = 'test-result err';
+            out.textContent = `✗ 测试失败 (${res.elapsedMs ?? 0}ms): ${res.error || '未知错误'}`;
+          }
+        } catch (err) {
+          out.className = 'test-result err';
+          out.textContent = `✗ 测试异常: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '测试当前引擎连接';
+        }
+      });
+
+      // Scratchpad translation
+      $('scratchTranslateBtn').addEventListener('click', async () => {
+        const text = $('scratchInput').value.trim();
+        const out = $('scratchOutput');
+        if (!text) {
+          toast('请先输入待翻译文本', 'error');
+          return;
+        }
+        const btn = $('scratchTranslateBtn');
+        btn.disabled = true;
+        btn.textContent = '翻译中…';
+        out.style.display = 'block';
+        out.className = 'test-result';
+        out.textContent = '正在翻译…';
+        try {
+          const res = await api('/api/translate', {
+            method: 'POST',
+            body: JSON.stringify({ text, force: true }),
+          });
+          if (res.ok) {
+            const meta = res.skipped
+              ? '已跳过（无需翻译）'
+              : `${PROVIDER_LABELS[res.provider] || res.provider} · ${res.cached ? '缓存命中' : `${res.elapsedMs}ms`}`;
+            out.className = 'test-result ok';
+            out.textContent = `[${meta}]\n${res.text}`;
+          } else {
+            out.className = 'test-result err';
+            out.textContent = `翻译失败: ${res.error || '未知错误'}`;
+          }
+        } catch (err) {
+          out.className = 'test-result err';
+          out.textContent = `请求失败: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '翻译文本';
+        }
+      });
+
+      // Live Trajectories & Thinking
+      async function loadTrajectories() {
+        try {
+          const data = await api('/api/ls/trajectories');
+          state.lsConfigured = Boolean(data.configured);
+          updateHeaderBadges();
+
+          const sel = $('convSelect');
+          if (!data.ok || !Array.isArray(data.trajectories) || data.trajectories.length === 0) {
+            state.trajectories = [];
+            sel.innerHTML = `<option value="">${escapeHtml(data.error || '暂无可用会话')}</option>`;
+            $('liveSummaryText').textContent = data.error || '暂无可读取的会话思考内容';
+            if (!data.configured) {
+              $('thinkingList').innerHTML = `
+                <div class="empty-state">
+                  <h4>当前为独立预览模式（未接入 Antigravity LS）</h4>
+                  <p>在 Antigravity 内以 Sidecar 侧栏打开时，将自动同步会话列表并实时翻译思考过程；现在可使用下方「快速试译」体验引擎与代码保护。</p>
+                </div>`;
+            }
+            return false;
+          }
+
+          state.trajectories = data.trajectories;
+          const prev = state.cascadeId;
+          const hasPrev = data.trajectories.some((t) => t.cascadeId === prev);
+          if (!hasPrev) {
+            const preferred = data.trajectories.find((t) => !t.killed && !t.isSubagent) || data.trajectories[0];
+            state.cascadeId = preferred ? preferred.cascadeId : '';
+          }
+
+          sel.innerHTML = '';
+          data.trajectories.forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = t.cascadeId;
+            opt.textContent = formatConvOption(t);
+            if (t.cascadeId === state.cascadeId) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          return true;
+        } catch (err) {
+          $('liveSummaryText').textContent = `加载会话失败: ${err.message}`;
+          return false;
+        }
+      }
+
+      $('convSelect').addEventListener('change', (e) => {
+        state.cascadeId = e.target.value;
+        state.items = [];
+        loadThinkingSteps();
+      });
+
+      function renderThinkingItems() {
+        const container = $('thinkingList');
+        if (!state.lsConfigured && state.items.length === 0) {
+          return;
+        }
+        if (state.items.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h4>当前会话暂无思考过程文本</h4>
+              <p>当模型产生 Planner Thought 步骤后，这里会自动展示并翻译。</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = '';
+        state.items.forEach((item) => {
+          const key = translationKey(state.cascadeId, item);
+          const tr = state.translations.get(key);
+
+          const card = document.createElement('article');
+          card.className = 'card';
+
+          const header = document.createElement('div');
+          header.className = 'card-header';
+
+          const left = document.createElement('div');
+          left.className = 'card-header-left';
+
+          const title = document.createElement('span');
+          title.className = 'card-title';
+          title.textContent = `思考 #${item.index + 1}`;
+          left.appendChild(title);
+
+          if (item.thinkingDuration) {
+            const b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = formatDuration(item.thinkingDuration);
+            left.appendChild(b);
+          }
+
+          if (item.thinkingOutputTokens > 0) {
+            const b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = `${item.thinkingOutputTokens} tok`;
+            left.appendChild(b);
+          }
+
+          const timeStr = formatTime(item.createdAt);
+          if (timeStr) {
+            const b = document.createElement('span');
+            b.className = 'badge';
+            b.textContent = timeStr;
+            left.appendChild(b);
+          }
+
+          if (item.isStreaming) {
+            const b = document.createElement('span');
+            b.className = 'badge warn';
+            b.textContent = '思考中…';
+            left.appendChild(b);
+          }
+
+          const right = document.createElement('div');
+          right.className = 'card-header-right';
+
+          if (tr) {
+            const badge = document.createElement('span');
+            if (tr.loading) {
+              badge.className = 'badge warn';
+              badge.textContent = '翻译中…';
+            } else if (tr.error) {
+              badge.className = 'badge danger';
+              badge.textContent = '翻译失败';
+              badge.title = tr.error;
+            } else if (tr.skipped) {
+              badge.className = 'badge';
+              badge.textContent = '无需翻译';
+            } else {
+              badge.className = tr.cached ? 'badge ok' : 'badge accent';
+              const pName = PROVIDER_LABELS[tr.provider] || tr.provider || '已译';
+              badge.textContent = tr.cached ? `${pName} · 缓存` : pName;
+            }
+            right.appendChild(badge);
+          }
+
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'btn btn-sm';
+          retryBtn.textContent = '重译';
+          retryBtn.addEventListener('click', () => translateSingleItem(item, true));
+          right.appendChild(retryBtn);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'btn btn-sm';
+          copyBtn.textContent = '复制';
+          copyBtn.addEventListener('click', () => {
+            const textToCopy =
+              state.viewMode === 'original'
+                ? item.thinking
+                : tr && tr.text
+                  ? tr.text
+                  : item.thinking;
+            navigator.clipboard?.writeText(textToCopy).then(
+              () => toast('已复制到剪贴板', 'ok'),
+              () => toast('复制失败', 'error')
+            );
+          });
+          right.appendChild(copyBtn);
+
+          header.appendChild(left);
+          header.appendChild(right);
+          card.appendChild(header);
+
+          const body = document.createElement('div');
+          body.className = 'card-body';
+
+          const translatedHtml =
+            tr && tr.text
+              ? renderFormattedText(tr.text)
+              : tr && tr.error
+                ? `<span class="muted">翻译失败：${escapeHtml(tr.error)}（暂显示原文）</span>\n${renderFormattedText(item.thinking)}`
+                : renderFormattedText(item.thinking);
+
+          const thoughtColorStyle =
+            state.textColor && state.textColor !== 'auto'
+              ? ` style="color:${escapeHtml(state.textColor)}"`
+              : '';
+          if (state.viewMode === 'original') {
+            body.innerHTML = `<div class="thought-text">${renderFormattedText(item.thinking)}</div>`;
+          } else if (state.viewMode === 'bilingual') {
+            const origLabel = '<div class="thought-label">原文</div>';
+            const trLabel = '<div class="thought-label">译文</div>';
+            const trContent = tr && tr.loading && !tr.text
+              ? '<span class="muted">正在翻译…</span>'
+              : tr && tr.error
+                ? `<span class="muted">翻译失败：${escapeHtml(tr.error)}</span>`
+                : renderFormattedText(tr && tr.text ? tr.text : item.thinking);
+            body.innerHTML =
+              `${origLabel}<div class="thought-text original-muted">${renderFormattedText(item.thinking)}</div>` +
+              `${trLabel}<div class="thought-text"${thoughtColorStyle}>${trContent}</div>`;
+          } else {
+            body.innerHTML = `<div class="thought-text"${thoughtColorStyle}>${translatedHtml}</div>`;
+          }
+
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+      }
+
+      async function translateSingleItem(item, force = false) {
+        if (!state.cascadeId) return;
+        const key = translationKey(state.cascadeId, item);
+        const existing = state.translations.get(key);
+        if (!force && existing && existing.sourceText === item.thinking && (existing.text || existing.loading)) {
+          return;
+        }
+        state.translations.set(key, {
+          ...(existing || {}),
+          loading: true,
+          error: null,
+          sourceText: item.thinking,
+        });
+        renderThinkingItems();
+
+        try {
+          const res = await api('/api/translate', {
+            method: 'POST',
+            body: JSON.stringify({
+              text: item.thinking,
+              force,
+            }),
+          });
+          if (res.ok) {
+            state.translations.set(key, {
+              loading: false,
+              text: res.text,
+              provider: res.provider,
+              cached: Boolean(res.cached),
+              skipped: Boolean(res.skipped),
+              error: null,
+              sourceText: item.thinking,
+            });
+          } else {
+            state.translations.set(key, {
+              loading: false,
+              text: null,
+              error: res.error || '翻译失败',
+              sourceText: item.thinking,
+            });
+          }
+        } catch (err) {
+          state.translations.set(key, {
+            loading: false,
+            text: null,
+            error: err.message,
+            sourceText: item.thinking,
+          });
+        }
+        renderThinkingItems();
+      }
+
+      async function translatePendingItems(force = false) {
+        if (!state.cascadeId || state.items.length === 0) return;
+        if (!force && state.config && (!state.config.enabled || !state.config.autoTranslate)) return;
+
+        const pending = state.items.filter((item) => {
+          if (item.isStreaming && !force) return false;
+          const key = translationKey(state.cascadeId, item);
+          const existing = state.translations.get(key);
+          if (force) return true;
+          return !existing || existing.sourceText !== item.thinking || (!existing.text && !existing.loading && !existing.error);
+        });
+
+        if (pending.length === 0) return;
+
+        pending.forEach((item) => {
+          const key = translationKey(state.cascadeId, item);
+          const existing = state.translations.get(key);
+          state.translations.set(key, {
+            ...(existing || {}),
+            loading: true,
+            error: null,
+            sourceText: item.thinking,
+          });
+        });
+        renderThinkingItems();
+
+        try {
+          const batchItems = pending.map((item) => ({
+            id: String(item.stepIndex),
+            text: item.thinking,
+          }));
+          const res = await api('/api/translate/batch', {
+            method: 'POST',
+            body: JSON.stringify({
+              items: batchItems,
+              concurrency: 3,
+              force,
+            }),
+          });
+          const byId = new Map();
+          (res.results || []).forEach((r) => byId.set(String(r.id), r));
+
+          pending.forEach((item) => {
+            const key = translationKey(state.cascadeId, item);
+            const r = byId.get(String(item.stepIndex));
+            if (r && r.ok) {
+              state.translations.set(key, {
+                loading: false,
+                text: r.text,
+                provider: r.provider,
+                cached: Boolean(r.cached),
+                skipped: Boolean(r.skipped),
+                error: null,
+                sourceText: item.thinking,
+              });
+            } else {
+              state.translations.set(key, {
+                loading: false,
+                text: null,
+                error: (r && r.error) || res.error || '翻译失败',
+                sourceText: item.thinking,
+              });
+            }
+          });
+        } catch (err) {
+          pending.forEach((item) => {
+            const key = translationKey(state.cascadeId, item);
+            state.translations.set(key, {
+              loading: false,
+              text: null,
+              error: err.message,
+              sourceText: item.thinking,
+            });
+          });
+        }
+        renderThinkingItems();
+      }
+
+      async function loadThinkingSteps() {
+        if (!state.cascadeId || state.pollBusy) return;
+        state.pollBusy = true;
+        try {
+          const data = await api(`/api/ls/thinking?cascadeId=${encodeURIComponent(state.cascadeId)}`);
+          state.lsConfigured = Boolean(data.configured);
+          updateHeaderBadges();
+
+          if (!data.ok) {
+            $('liveSummaryText').textContent = data.error || '读取思考步骤失败';
+            return;
+          }
+
+          state.items = Array.isArray(data.items) ? data.items : [];
+          const streamingCount = state.items.filter((i) => i.isStreaming).length;
+          $('liveSummaryText').textContent =
+            `共 ${data.numTotalSteps || 0} 步 · 提取 ${state.items.length} 段思考` +
+            (streamingCount > 0 ? ` · ${streamingCount} 段流式中` : '');
+          $('livePollStatus').textContent = formatTime(new Date().toISOString());
+
+          renderThinkingItems();
+          await translatePendingItems(false);
+        } catch (err) {
+          $('liveSummaryText').textContent = `加载失败: ${err.message}`;
+        } finally {
+          state.pollBusy = false;
+        }
+      }
+
+      $('retranslateAllBtn').addEventListener('click', () => {
+        if (state.items.length === 0) {
+          toast('当前没有可翻译的思考段', 'error');
+          return;
+        }
+        translatePendingItems(true);
+      });
+
+      function setupPolling() {
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+        if ($('autoPollToggle').checked) {
+          state.pollTimer = setInterval(async () => {
+            const liveActive = document.querySelector('#tab-live').classList.contains('active');
+            if (!liveActive || !state.lsConfigured) return;
+            await loadTrajectories();
+            await loadThinkingSteps();
+          }, 3500);
+        }
+      }
+
+      $('autoPollToggle').addEventListener('change', setupPolling);
+
+      // Cache & Patch
+      async function loadCacheStats() {
+        try {
+          const data = await api('/api/cache/stats');
+          const s = data.stats || {};
+          $('statEntries').textContent = `${s.entries ?? 0} / ${s.maxEntries ?? '-'}`;
+          const rate = typeof s.hitRate === 'number' ? `${(s.hitRate * 100).toFixed(1)}%` : '0.0%';
+          $('statHitRate').textContent = rate;
+          $('statHits').textContent = String(s.hits ?? 0);
+          $('statMisses').textContent = String(s.misses ?? 0);
+        } catch (err) {
+          toast(`读取缓存统计失败: ${err.message}`, 'error');
+        }
+      }
+
+      $('refreshCacheBtn').addEventListener('click', loadCacheStats);
+      $('clearCacheBtn').addEventListener('click', async () => {
+        try {
+          await api('/api/cache/clear', { method: 'POST', body: '{}' });
+          state.translations.clear();
+          toast('缓存已清空', 'ok');
+          loadCacheStats();
+          renderThinkingItems();
+        } catch (err) {
+          toast(`清空失败: ${err.message}`, 'error');
+        }
+      });
+
+      function makeMarkerRow(name, desc, ok, okLabel, failLabel) {
+        const row = document.createElement('div');
+        row.className = 'marker-row';
+        row.innerHTML =
+          `<div><div style="font-size:12px;font-weight:500;">${escapeHtml(name)}</div>` +
+          `<div class="muted" style="font-size:11px;">${escapeHtml(desc)}</div></div>` +
+          `<span class="badge ${ok ? 'ok' : ''}">${escapeHtml(ok ? okLabel : failLabel)}</span>`;
+        return row;
+      }
+
+      async function loadPatchStatus() {
+        try {
+          const data = await api('/api/patch/status');
+          const list = $('patchMarkerList');
+          list.innerHTML = '';
+          $('patchAsarPath').textContent = data.asarPath || '未检测到';
+
+          if (!data.found) {
+            list.appendChild(makeMarkerRow('app.asar 文件', data.error || '未找到客户端资源包', false, '', '未找到'));
+            return;
+          }
+
+          const m = data.markers || {};
+          const s = data.summary || {};
+          list.appendChild(
+            makeMarkerRow(
+              'THINK_TRANSLATE 思译补丁',
+              `主进程桥接: ${m.thinkTranslateMain ? '已注入' : '未注入'} · 渲染层注入: ${m.thinkTranslateRenderer ? '已注入' : '未注入'}`,
+              s.thinkTranslateInstalled,
+              '已安装',
+              '未安装'
+            )
+          );
+          list.appendChild(
+            makeMarkerRow(
+              'AG_ZH / 中文汉化共存状态',
+              `启动弹窗: ${m.agZhMainStartup ? '已检测' : '无'} · 汉化引擎: ${m.agZhPreloadEngine ? '已检测' : '无'}${m.agZhLiteral ? ' · 字面量 AG_ZH' : ''}`,
+              m.agZhDetected,
+              '已共存',
+              '未检测到'
+            )
+          );
+          list.appendChild(
+            makeMarkerRow(
+              'GEMINI_NEKO_HUD 猫娘挂件共存状态',
+              `主进程: ${m.geminiNekoHudMain ? '已检测' : '无'} · 渲染层: ${m.geminiNekoHudRenderer ? '已检测' : '无'}`,
+              m.geminiNekoHudDetected,
+              '已共存',
+              '未检测到'
+            )
+          );
+          list.appendChild(
+            makeMarkerRow(
+              '备份文件状态',
+              `原版 .bak: ${data.backupExists ? '存在' : '无'} · 思译 .tt.bak: ${data.ttBackupExists ? '存在' : '无'}`,
+              data.backupExists || data.ttBackupExists,
+              '已备份',
+              '尚未备份'
+            )
+          );
+        } catch (err) {
+          toast(`检测补丁状态失败: ${err.message}`, 'error');
+        }
+      }
+
+      $('refreshPatchBtn').addEventListener('click', loadPatchStatus);
+
+      async function refreshAll(syncViewMode = false) {
+        await loadConfig(syncViewMode);
+        const hasTraj = await loadTrajectories();
+        if (hasTraj && state.cascadeId) {
+          await loadThinkingSteps();
+        }
+        loadCacheStats();
+        loadPatchStatus();
+      }
+
+      $('hdrRefreshBtn').addEventListener('click', () => {
+        refreshAll(false);
+        toast('已刷新状态');
+      });
+
+      // Boot
+      refreshAll(true).then(setupPolling);
+    })();
+  </script>
+</body>
+</html>

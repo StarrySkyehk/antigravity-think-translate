@@ -1,0 +1,18 @@
+{
+  "name": "think-translate",
+  "displayName": "思译 · ThinkTranslate",
+  "version": "0.1.0",
+  "description": "将 Google Antigravity 的 AI 思考过程（Thought / Thinking）实时翻译为中文或其他目标语言，支持免补丁 Sidecar 只读实时译文视图与主窗口无损补丁双模式；内置 Bing（默认免 Key）、Google（免 Key 降级）与自定义 OpenAI 兼容 LLM 引擎、代码/路径占位保护与持久化缓存。",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "StarrySkyehk",
+    "url": "https://github.com/StarrySkyehk"
+  },
+  "homepage": "https://github.com/StarrySkyehk/antigravity-think-translate",
+  "repository": "https://github.com/StarrySkyehk/antigravity-think-translate",
+  "suggestedPrompts": [
+    "打开思译控制台，查看当前会话的思考过程实时译文",
+    "检查思译翻译补丁状态，看看是否与现有汉化和猫娘挂件共存",
+    "帮我把思考翻译的目标语言切换为繁体中文，或配置自定义 LLM 引擎"
+  ]
+}
